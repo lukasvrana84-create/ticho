@@ -41,7 +41,8 @@ function render(top) {
 }
 
 // Společné ovládání: přechody, oblíbené, čipy.
-document.addEventListener('pointerdown', () => S.unlock(), { capture: true });
+// iPhone povolí zvuk jen při skutečném klepnutí (touchend/click), proto odemykáme při všech.
+for (const ev of ['pointerdown', 'touchend', 'click']) document.addEventListener(ev, () => S.unlock(), { capture: true, passive: true });
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); return nav.go(g.dataset.go, g.dataset.arg); }
   if (e.target.closest('[data-back]')) return nav.back();
@@ -375,6 +376,9 @@ SCREENS.settings = () => {
     <p class="lab">Podkladový zvuk</p>${chips('amb', [['off', 'Žádný'], ['pink', 'Šum'], ['rain', 'Déšť'], ['sea', 'Moře'], ['stream', 'Potok']], o.amb)}
     ${range('ambVol', o.ambVol, { label: 'Hlasitost podkladu', right: Math.round(o.ambVol * 100) + ' %' })}
     ${sw('wake', o.wake, 'Displej nezhasíná během cvičení')}${sw('wim', o.wim, 'Aktivační dech (W. Hof)', 'Jen po poradě s lékařem, hlavně při poruše srdečního rytmu.')}</div>
+  <h2>Test zvuku</h2><div class="card"><p class="hint">Když nic neslyšíte, zkuste postupně všechna tři tlačítka. Hlasitost telefonu nastavte tlačítky na boku.</p>
+    <div class="row gap"><button class="btn ghost sm" data-t="1">1 · Tón</button><button class="btn ghost sm" data-t="2">2 · Přehrávač</button><button class="btn ghost sm" data-t="3">3 · Šum 3 s</button></div>
+    <p class="hint" data-diag>${esc(S.diag())}</p></div>
   <h2>Bezpečná hlasitost</h2><div class="card">${range('cap', o.cap, { min: 0.1, max: 1, step: 0.05, label: 'Strop hlasitosti aplikace', right: Math.round(o.cap * 100) + ' %' })}<p class="hint">Omezuje všechny zvuky aplikace. Výchozí 60 %. Terapeutický zvuk má být vždy tišší než tinnitus.</p></div>
   <h2>Denní cíl a spánek</h2><div class="card"><p class="lab">Zvuková terapie denně</p>${chips('goal', [[30, '30 min'], [60, '2× 30 min'], [90, '90 min'], [120, '2 h']], o.goal)}
     <p class="lab">Ztlumení před koncem spánku</p>${chips('fade', [[5, '5 min'], [10, '10 min'], [15, '15 min'], [20, '20 min']], o.fade)}</div>
@@ -400,7 +404,15 @@ BIND.settings = v => {
     if (!await ask('Obnovit ze zálohy?', 'Současný deník a nastavení se nahradí obsahem zálohy.', 'Obnovit', 'Zrušit', true)) return;
     try { restore(await f.text()); theme(); toast('Záloha obnovena'); nav.refresh(); } catch (er) { toast(er.message, 5000); }
   };
-  v.querySelector('[data-check]').onclick = () => { PWA.check(); toast('Kontroluji…'); };
+  const dg = v.querySelector('[data-diag]'), upd = () => setTimeout(() => { dg.textContent = S.diag(); }, 400);
+  v.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+    const t = b.dataset.t;
+    if (t === '1') S.testEngine();
+    if (t === '2') S.testElement().catch(e => toast('Přehrávač odmítl hrát: ' + (e?.name || e)));
+    if (t === '3') S.testNoise();
+    upd();
+  });
+  v.querySelector('[data-check]').onclick =() => { PWA.check(); toast('Kontroluji…'); };
 };
 
 // ---------- start ----------

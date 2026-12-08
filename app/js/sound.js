@@ -1,34 +1,41 @@
 // Všechny zvuky vznikají přímo v telefonu (žádné nahrávky), takže fungují offline a bez licencí.
 import { D } from './store.js';
 
-let ac, keep, lim;
-const session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch { /* starší iOS */ } };
+let ac, keep, lim, primed = false;
+const session = t => { try { if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch { /* starší iOS */ } };
+// iPhone: typ zvukové relace se nastavuje před prvním zvukem. „playback“ hraje i v tichém režimu a při zamčení.
+session('playback');
 
 // Volat z klepnutí, jinak iPhone zvuk nepustí.
 export function unlock() {
   try {
     if (!ac) {
-      ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' });
+      ac = new (window.AudioContext || window.webkitAudioContext)();
       lim = ac.createDynamicsCompressor(); // pojistka proti přebuzení, ne zesilovač
       lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.25;
       lim.connect(ac.destination);
     }
-    if (ac.state !== 'running') ac.resume();
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    if (!primed) { // iPhone: krátký tichý zvuk přímo v klepnutí odemkne výstup
+      const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); primed = true;
+    }
   } catch { /* bez zvuku */ }
   return ac;
 }
 export const ready = () => !!ac && ac.state === 'running';
-document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && (mixes.size) && ac.state !== 'running') ac.resume(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && (mixes.size) && ac.state !== 'running') ac.resume().catch(() => {}); });
 
-// Tichá smyčka v prvku <audio> drží na iPhonu zvukovou relaci aktivní i při zamčení a ukáže ovládání na zamčené obrazovce.
-function silentWav() {
-  const sr = 8000, n = sr, b = new DataView(new ArrayBuffer(44 + n * 2));
+// Zvuk ve formátu WAV pro prvek <audio> (tichá smyčka a test zvuku).
+function wav(sec, f) {
+  const sr = 22050, n = Math.round(sr * sec), b = new DataView(new ArrayBuffer(44 + n * 2));
   const w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
   w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
   b.setUint32(24, sr, true); b.setUint32(28, sr * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true);
-  for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, (i % 2) ? 1 : -1, true);
+  for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.max(-32767, Math.min(32767, Math.round(f(i / sr) * 32767))), true);
   return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
 }
+// Tichá smyčka v prvku <audio> drží na iPhonu zvukovou relaci aktivní i při zamčení a ukáže ovládání na zamčené obrazovce.
+const silentWav = () => wav(1, t => (Math.round(t * 22050) % 2 ? 1 : -1) / 32767);
 function keepAlive(on, title) {
   try {
     if (on) {
@@ -206,7 +213,7 @@ export class Mix {
     if (!this.on) return; this.on = false; mixes.delete(this);
     const g = this.fade.gain, t = now(); g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.0001, t + fadeSec);
     setTimeout(() => { Object.keys(this.L).forEach(k => this.drop(k)); setTimeout(() => this.fade.disconnect(), 1000); }, fadeSec * 1000 + 50);
-    if (!mixes.size) { keepAlive(false); session('auto'); }
+    if (!mixes.size) keepAlive(false);
   }
 }
 
@@ -255,7 +262,7 @@ export function probe(f, type, ear, level) {
   return {
     f(x) { if (src.frequency) src.frequency.setTargetAtTime(x, now(), 0.02); fl.forEach(b => b.frequency.setTargetAtTime(x, now(), 0.02)); },
     level(l) { g.gain.setTargetAtTime(lvl(l), now(), 0.05); },
-    stop() { g.gain.setTargetAtTime(0, now(), 0.05); setTimeout(() => { try { src.stop(); } catch { /* */ } out.disconnect(); }, 400); if (!mixes.size) session('auto'); },
+    stop() { g.gain.setTargetAtTime(0, now(), 0.05); setTimeout(() => { try { src.stop(); } catch { /* */ } out.disconnect(); }, 400); },
   };
 }
 
@@ -293,3 +300,20 @@ export function ambient(on, k = D.opt.amb) {
   amb = new Mix().start(spec, 2);
 }
 export const ambPause = p => { if (amb) amb.fade.gain.setTargetAtTime(p ? 0.0001 : 1, now(), 0.3); };
+
+// ---------- test zvuku (Nastavení) ----------
+export function diag() {
+  const sa = navigator.audioSession;
+  return `Zvukový engine: ${ac ? ({ running: 'běží', suspended: 'pozastavený', interrupted: 'přerušený', closed: 'zavřený' }[ac.state] || ac.state) : 'zatím nespuštěn'}`
+    + ` · relace: ${sa ? sa.type : 'starší iOS'} · ${navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'z plochy' : 'v prohlížeči'}`;
+}
+export function testEngine() { unlock(); setTimeout(() => bell(660, 880, 0, 0.8, 0.25), 60); }
+let tEl;
+export function testElement() {
+  try { tEl?.pause(); tEl = new Audio(wav(1, t => Math.sin(2 * Math.PI * 523 * t) * 0.25 * Math.min(1, t * 20, (1 - t) * 20))); tEl.setAttribute('playsinline', ''); return tEl.play(); } catch (e) { return Promise.reject(e); }
+}
+export function testNoise() {
+  keepAlive(true, 'Test zvuku');
+  const m = new Mix().start({ noise: 'pink', nVol: 0.8, nat: {}, ear: 'both', bal: 0, vol: 0.6 }, 0.3);
+  setTimeout(() => m.stop(0.5), 3000);
+}
