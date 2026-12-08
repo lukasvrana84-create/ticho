@@ -34,6 +34,7 @@ Ulož změny do Gitu a nahraj větev main (`git push`). Za půl minuty je nová 
 ## Ověřeno 8. 12. 2026
 - **Automaticky v prohlížeči:** všech 8 obrazovek se vykreslí, 10 dechových programů dá správnou časovou osu, čištění a převod dat, odmítnutí cizí a novější zálohy, obnova přehrávání po nečekaném zavření, generátory zvuků bez přebuzení, úrovně šumů a tónů, „jen pravé ucho“ hraje opravdu jen vpravo, test frekvence od začátku do uložení.
 - **V prohlížeči na počítači:** dechové cvičení s odpočtem 3–2–1, kruhem a shrnutím, přehrávání a zastavení terapie, ztlumení a konec časovače spánku, deník s grafem a „Co vám pomáhá“, světlý a tmavý režim, offline start na `/` i `/index.html`, odložení aktualizace během přehrávání a přechod na novou verzi po zastavení bez ztráty deníku.
+- **Na stálé adrese (prohlížeč na počítači):** aplikace se nainstaluje pro offline provoz, adresa bez lomítka se přesměruje a otevře, druhá verze se po otevření sama načetla a deník zůstal zachovaný.
 - **Fyzický iPhone: neověřeno.** Hlavně: zvuk při zamčeném displeji, český hlas, nezhasínání displeje, ikona na ploše.
 
 ## Známá omezení
