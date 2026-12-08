@@ -15,7 +15,7 @@ Fáze: **nasazeno na stálé adrese** https://lukasvrana84-create.github.io/tich
 - `tools/icons.ps1` vytvoří ikony.
 
 ## Zveřejnění změny
-Ulož změny do Gitu a nahraj větev main (`git push`). Za půl minuty je nová verze na adrese. Repozitář: https://github.com/lukasvrana84-create/ticho (veřejný, schváleno uživatelem). Pages: zdroj „GitHub Actions“. Git je v `C:Program FilesGitd`, přihlášení si pamatuje Windows.
+Ulož změny do Gitu a nahraj větev main (`git push`). Za půl minuty je nová verze na adrese. Repozitář: https://github.com/lukasvrana84-create/ticho (veřejný, schváleno uživatelem). Pages: zdroj „GitHub Actions“. Git je v `C:\Program Files\Git\cmd`. Přihlášení si pamatuje Windows.
 
 ## Pravidla při změnách
 - Nový soubor aplikace přidej i do seznamu `FILES` v `sw.js`.
