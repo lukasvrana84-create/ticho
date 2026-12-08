@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticho – náhled obrazovek</title>
+<meta name="claude:search" content="Návrh šesti obrazovek mobilní aplikace Ticho pro zvukovou terapii tinnitu, dechová cvičení, spánek a deník. Telefonní rámečky v pastelovém světlém i tmavém režimu s bílými kartami, zeleným tlačítkem Start a živým fialovým dechovým kruhem. Mockup, wireframe, UI návrh.">
+<style>@media(max-width:600px){body{padding:12px}.phone{width:100%;max-width:390px}}</style>
+<style>
+:root{
+  --bg1:#FBEFF4; --bg2:#EEE9FB; --card:#fff; --text:#1D1A2B; --muted:#7A7590; --line:#ECE7F3;
+  --violet:#6B3CE6; --violet2:#9B7BF5; --green:#22C06B; --greenText:#fff; --chip:#F3EFFC; --sos:#FF6B8A;
+  --shadow:0 6px 24px rgba(80,50,140,.08);
+}
+.dark{
+  --bg1:#17131F; --bg2:#1C1730; --card:#25203A; --text:#F3F0FA; --muted:#A39DBB; --line:#342D4D;
+  --violet:#8F6BFF; --violet2:#B9A2FF; --green:#2BD47A; --chip:#2F2849; --sos:#FF7A96;
+  --shadow:0 6px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;background:#DCD6E8;color:#1D1A2B;padding:24px}
+body.darkpage{background:#0B0910;color:#eee}
+header.top{max-width:1500px;margin:0 auto 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header.top h1{font-size:22px}
+header.top p{font-size:14px;opacity:.75;flex:1;min-width:260px}
+.toggle{border:0;border-radius:99px;padding:10px 18px;font-weight:700;background:#2a2340;color:#fff;cursor:pointer}
+.grid{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;max-width:1500px;margin:0 auto}
+.phone{width:390px;height:844px;border-radius:48px;overflow:hidden;position:relative;background:linear-gradient(170deg,var(--bg1),var(--bg2));color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.25);border:10px solid #111;display:flex;flex-direction:column}
+.cap{text-align:center;font-size:13px;font-weight:700;margin-top:10px;opacity:.7}
+.status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:14px;font-weight:700;flex-shrink:0}
+.scroll{flex:1;overflow:hidden;padding:4px 18px 0}
+h2{font-size:30px;font-weight:800;letter-spacing:-.5px}
+h3{font-size:19px;font-weight:800;margin:18px 2px 10px}
+.sub{color:var(--muted);font-size:15px;margin-top:4px}
+.card{background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--shadow)}
+.row{display:flex;gap:12px;align-items:center}
+.ico{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.badge{display:inline-block;font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--chip);color:var(--violet);letter-spacing:.2px}
+.badge.g{background:rgba(34,192,107,.14);color:#169a54}
+.dark .badge.g{color:#4fe39a}
+.badge.o{background:rgba(255,160,60,.16);color:#c26a00}
+.dark .badge.o{color:#ffb15c}
+.tabbar{height:84px;flex-shrink:0;background:var(--card);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;border-top:1px solid var(--line)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--muted)}
+.tab.on{color:var(--violet)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;height:62px;border-radius:20px;font-size:19px;font-weight:800;border:0;width:100%}
+.btn.start{background:var(--green);color:var(--greenText);box-shadow:0 8px 20px rgba(34,192,107,.35)}
+.bottombar{padding:12px 18px 30px;flex-shrink:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:9px 14px;border-radius:99px;background:var(--chip);font-size:14px;font-weight:700;color:var(--text)}
+.chip.on{background:var(--violet);color:#fff}
+.slider{height:8px;border-radius:9px;background:var(--line);position:relative;margin:12px 0 6px}
+.slider i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--violet)}
+.slider b{position:absolute;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.lbl{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:600}
+/* Domů */
+.sos{background:linear-gradient(135deg,#FF8FA6,#FF6B8A);color:#fff;border-radius:24px;padding:18px;display:flex;align-items:center;gap:14px;box-shadow:0 10px 24px rgba(255,107,138,.35)}
+.sos .circle{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center}
+.fav{display:flex;gap:12px;overflow:hidden}
+.fav .card{min-width:150px;padding:14px}
+.fav .art{height:74px;border-radius:16px;margin-bottom:10px;display:grid;place-items:center}
+.ring{width:56px;height:56px;border-radius:50%;background:conic-gradient(var(--violet) 0 50%,var(--line) 0);display:grid;place-items:center}
+.ring span{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:800;font-size:13px}
+/* detail */
+.hero{height:210px;margin:-4px -18px 0;position:relative;overflow:hidden}
+.instr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.instr div{background:var(--chip);border-radius:18px;padding:12px 4px;font-weight:800;font-size:17px}
+.instr small{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-top:2px}
+.instr .ico{width:30px;height:30px;color:var(--violet);margin:0 auto 4px;display:block}
+.stepper{display:flex;align-items:center;justify-content:space-between}
+.stepper button{width:46px;height:46px;border-radius:50%;border:0;background:var(--chip);color:var(--violet);font-size:26px;font-weight:700}
+/* cvičení */
+.ex{flex:1;display:flex;flex-direction:column;align-items:center;user-select:none;cursor:pointer}
+.ex .bar{width:calc(100% - 36px);height:5px;border-radius:9px;background:var(--line);margin-top:4px;overflow:hidden}
+.ex .bar i{display:block;height:100%;background:var(--violet);width:0}
+.ex .head{width:100%;display:flex;justify-content:space-between;align-items:center;padding:14px 18px}
+.ex .head .rb{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:var(--shadow)}
+.ex .time{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.lungs{width:310px;height:310px;margin-top:40px;position:relative;display:grid;place-items:center}
+.lungs .outer{position:absolute;inset:0;border-radius:50%;border:3px solid var(--violet2);opacity:.45;background:rgba(155,123,245,.08)}
+.lungs .glow{position:absolute;inset:-26px;border-radius:50%;filter:blur(26px);opacity:.55;transition:background 1s}
+.lungs .layers{position:absolute;width:100%;height:100%;display:grid;place-items:center}
+.lungs .layers div{position:absolute;border-radius:50%;transition:background 1s}
+.lungs .num{position:relative;font-size:64px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px rgba(60,20,140,.35)}
+.phase{margin-top:44px;font-size:40px;font-weight:800;display:flex;align-items:center;gap:12px}
+.phase .ico{width:40px;height:40px;color:var(--violet)}
+.hint{margin-top:10px;color:var(--muted);font-weight:600}
+/* graf */
+svg.chart{width:100%;height:150px}
+.hb{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;margin:8px 0}
+.hb .t{width:120px}
+.hb .b{flex:1;height:12px;border-radius:9px;background:var(--line);overflow:hidden}
+.hb .b i{display:block;height:100%;background:var(--green);border-radius:9px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Ticho · náhled hlavních obrazovek</h1>
+  <p>Pracovní název „Ticho“. Statický návrh pro iPhone Pro Max; dechový kruh na 4. obrazovce běží naostro (klepnutím pozastavíte). Ovládání je soustředěné do spodní poloviny kvůli palci.</p>
+  <button class="toggle" onclick="toggleDark()">Přepnout světlý / tmavý režim</button>
+</header>
+
+<div class="grid" id="grid">
+
+<!-- 1 DOMŮ -->
+<div><div class="phone">
+  <div class="status"><span>21:14</span><span>●●● ▮</span></div>
+  <div class="scroll">
+    <div class="sub">Pondělí 8. prosince</div>
+    <h2>Dobrý večer</h2>
+
+    <div class="sos" style="margin-top:16px">
+      <div class="circle"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></div>
+      <div style="flex:1"><div style="font-size:20px;font-weight:800">SOS zklidnění</div><div style="opacity:.9;font-size:14px">2 min · povzdech + tichý šum</div></div>
+      <svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    </div>
+
+    <h3>Dnešní zvuková terapie</h3>
+    <div class="card row">
+      <div class="ring"><span>1/2</span></div>
+      <div style="flex:1"><div style="font-weight:800;font-size:17px">2× 30 min</div><div class="sub" style="font-size:14px">Ranní hotovo · večerní čeká</div></div>
+      <div class="badge g">Pokračovat</div>
+    </div>
+
+    <h3>Oblíbené</h3>
+    <div class="fav">
+      <div class="card"><div class="art" style="background:linear-gradient(135deg,#B9A2FF,#6B3CE6)"><svg class="ico" viewBox="0 0 24 24" style="color:#fff;width:34px;height:34px"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg></div><b>Rezonanční dech</b><div class="sub" style="font-size:13px">5 min</div></div>
+      <div class="card"><div class="art" style="background:linear-gradient(135deg,#FFC7D6,#FF8FA6)"><svg class="ico" viewBox="0 0 24 24" style="color:#fff;width:34px;height:34px"><path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/></svg></div><b>Růžový šum</b><div class="sub" style="font-size:13px">vyváženě · 30 min</div></div>
+      <div class="card"><div class="art" style="background:linear-gradient(135deg,#9FD9E8,#4E8FD8)"><svg class="ico" viewBox="0 0 24 24" style="color:#fff;width:34px;height:34px"><path d="M7 15a4 4 0 0 1 .5-8A5 5 0 0 1 17 8a3.5 3.5 0 0 1 0 7"/><path d="M9 18l-1 2M13 18l-1 2M17 18l-1 2"/></svg></div><b>Déšť na spaní</b><div class="sub" style="font-size:13px">45 min</div></div>
+    </div>
+
+    <h3>Jak je dnes?</h3>
+    <div class="card">
+      <div class="lbl"><span>Obtěžování tinnitem</span><span style="color:var(--text);font-weight:800">4 / 10</span></div>
+      <div class="slider"><i style="width:40%"></i><b style="left:40%"></b></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab on"><svg class="ico" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Domů</div>
+    <div class="tab"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/></svg>Zvuk</div>
+    <div class="tab"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>Dech</div>
+    <div class="tab"><svg class="ico" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>Spánek</div>
+    <div class="tab"><svg class="ico" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Deník</div>
+  </div>
+</div><div class="cap">1 · Domů</div></div>
+
+<!-- 2 ZVUK -->
+<div><div class="phone">
+  <div class="status"><span>21:15</span><span>●●● ▮</span></div>
+  <div class="scroll">
+    <h2>Zvuková terapie</h2>
+    <div class="card row" style="margin-top:14px">
+      <svg class="ico" viewBox="0 0 24 24" style="color:var(--violet);width:34px;height:34px"><path d="M2 12h3l3-7 4 14 4-10 2 3h4"/></svg>
+      <div style="flex:1"><div style="font-weight:800">Frekvence tinnitu</div><div class="sub" style="font-size:14px">Zatím neurčena · test 5 min</div></div>
+      <div class="badge">Najít</div>
+    </div>
+
+    <h3>Šum</h3>
+    <div class="chips">
+      <span class="chip">Bílý</span><span class="chip on">Růžový</span><span class="chip">Hnědý</span><span class="chip">Úzkopásmový</span><span class="chip">S výřezem</span>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="lbl"><span>Levé ucho</span><span>Vyváženě</span><span>Pravé ucho</span></div>
+      <div class="slider"><i style="width:50%;opacity:.25"></i><b style="left:58%"></b></div>
+      <div style="height:12px"></div>
+      <div class="lbl"><span>Hlasitost</span><span style="color:var(--violet);font-weight:800">pod bodem mísení ✓</span></div>
+      <div class="slider"><i style="width:34%"></i><b style="left:34%"></b><span style="position:absolute;left:46%;top:-7px;bottom:-7px;width:3px;border-radius:2px;background:var(--green)"></span></div>
+      <div class="note">Nastavte zvuk tak, aby se s tinnitem mísil, ale tinnitus byl pořád slyšet. Pravá strana se podle procent ztráty sama nezesiluje.</div>
+    </div>
+
+    <h3>Příroda · vrstvy</h3>
+    <div class="card">
+      <div class="row"><b style="width:70px">Déšť</b><div class="slider" style="flex:1;margin:0"><i style="width:55%"></i><b style="left:55%"></b></div></div>
+      <div class="row" style="margin-top:20px"><b style="width:70px">Potok</b><div class="slider" style="flex:1;margin:0"><i style="width:20%"></i><b style="left:20%"></b></div></div>
+      <div class="row" style="margin-top:20px;opacity:.45"><b style="width:70px">Moře</b><div class="slider" style="flex:1;margin:0"><i style="width:0"></i><b style="left:0"></b></div></div>
+    </div>
+    <div class="row" style="margin-top:12px;gap:6px"><span class="badge g">Důkazy: střední</span><span class="badge">zvuková terapie při ztrátě sluchu</span></div>
+  </div>
+  <div class="bottombar"><button class="btn start">▶ Přehrát · 30 min</button></div>
+</div><div class="cap">2 · Zvuková terapie a mixér</div></div>
+
+<!-- 3 DETAIL DECHU -->
+<div><div class="phone">
+  <div class="scroll" style="padding-top:0">
+    <div class="hero">
+      <svg viewBox="0 0 390 210" width="390" height="210" preserveAspectRatio="none">
+        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9B6FF"/><stop offset="1" stop-color="#FFD6E2"/></linearGradient></defs>
+        <rect width="390" height="210" fill="url(#sky)"/>
+        <circle cx="290" cy="80" r="34" fill="#fff" opacity=".7"/>
+        <path d="M0 150 C80 120 140 170 220 140 S350 120 390 140 V210 H0z" fill="#9B7BF5" opacity=".55"/>
+        <path d="M0 175 C90 150 170 195 260 170 S360 160 390 170 V210 H0z" fill="#6B3CE6" opacity=".55"/>
+      </svg>
+      <div style="position:absolute;top:50px;left:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.8);display:grid;place-items:center;color:#1D1A2B"><svg class="ico" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+    </div>
+    <h2 style="margin-top:16px">Rezonanční dýchání</h2>
+    <div class="sub">Pomalý rovnoměrný dech, který zklidní tělo i hlavu.</div>
+
+    <h3>Instrukce</h3>
+    <div class="instr">
+      <div><svg class="ico" viewBox="0 0 24 24"><path d="M12 3c-1 4-4 8-4 12a3 3 0 0 0 3 3h2a3 3 0 0 0 3-3"/><path d="M9 18a2 2 0 0 1-3-1M15 18a2 2 0 0 0 3-1"/></svg>5,5 s<small>nádech nosem</small></div>
+      <div style="opacity:.45"><svg class="ico" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>0 s<small>zadržení</small></div>
+      <div><svg class="ico" viewBox="0 0 24 24"><path d="M4 12c3-3 5-3 8-1 3-2 5-2 8 1-3 4-13 4-16 0z"/></svg>5,5 s<small>výdech</small></div>
+      <div><svg class="ico" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4h-4"/></svg>27×<small>opakuj</small></div>
+    </div>
+
+    <div class="card stepper" style="margin-top:14px">
+      <button>−</button>
+      <div style="text-align:center"><div class="sub" style="margin:0;font-size:13px;font-weight:700">Délka</div><div style="font-size:26px;font-weight:800">5 min</div></div>
+      <button>+</button>
+    </div>
+
+    <h3>Popis</h3>
+    <div class="card" style="font-size:14.5px;line-height:1.5">
+      Sedněte si pohodlně, dýchejte nosem do břicha, výdech volný bez tlačení. Kolem 5–6 dechů za minutu zvyšuje variabilitu srdečního rytmu a pomáhá snížit stres.
+      <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap"><span class="badge g">Důkazy: střední (stres)</span><span class="badge o">Na tinnitus přímo neprokázáno</span></div>
+    </div>
+  </div>
+  <div class="bottombar"><button class="btn start">Start</button></div>
+</div><div class="cap">3 · Detail dechového cvičení</div></div>
+
+<!-- 4 CVIČENÍ -->
+<div><div class="phone">
+  <div class="status"><span>21:16</span><span>●●● ▮</span></div>
+  <div class="ex" id="ex">
+    <div class="bar"><i id="pbar"></i></div>
+    <div class="head">
+      <div class="rb"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+      <div class="time" id="left">05:00</div>
+      <div class="rb"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></div>
+    </div>
+    <div class="lungs">
+      <div class="glow" id="glow"></div>
+      <div class="outer"></div>
+      <div class="layers" id="layers"></div>
+      <div class="num" id="num">3</div>
+    </div>
+    <div class="phase"><span id="pico"></span><span id="pname">Připrav se</span></div>
+    <div class="hint" id="hint">Klepnutím kamkoli pozastavíte</div>
+  </div>
+</div><div class="cap">4 · Průběh cvičení (živá ukázka)</div></div>
+
+<!-- 5 SPÁNEK -->
+<div><div class="phone">
+  <div class="status"><span>22:40</span><span>●●● ▮</span></div>
+  <div class="scroll">
+    <h2>Spánek</h2>
+    <div class="sub">Zvuk pomalu zeslábne, až usnete.</div>
+    <div class="card" style="margin-top:16px;text-align:center;padding:26px 18px">
+      <svg width="200" height="200" viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="100" cy="100" r="86" fill="none" stroke="var(--violet)" stroke-width="12" stroke-linecap="round" stroke-dasharray="540" stroke-dasharray="540" stroke-dashoffset="180" transform="rotate(-90 100 100)"/><text x="100" y="98" text-anchor="middle" font-size="40" font-weight="800" fill="var(--text)">45:00</text><text x="100" y="126" text-anchor="middle" font-size="14" fill="var(--muted)" font-weight="700">ztlumení 10 min</text></svg>
+      <div class="chips" style="justify-content:center;margin-top:14px"><span class="chip">15</span><span class="chip">30</span><span class="chip on">45</span><span class="chip">60</span><span class="chip">90 min</span><span class="chip">Celou noc</span></div>
+    </div>
+    <h3>Zvuk</h3>
+    <div class="chips"><span class="chip on">Déšť + hnědý šum</span><span class="chip">Moře</span><span class="chip">Les</span><span class="chip">Můj mix</span></div>
+    <div class="card" style="margin-top:14px">
+      <div class="row"><svg class="ico" viewBox="0 0 24 24" style="color:var(--violet)"><rect x="6" y="10" width="12" height="10" rx="2"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><div style="font-size:14px;line-height:1.4">Hraje i při zamčeném displeji. <span style="color:var(--muted)">Na iPhonu ověříme při testu.</span></div></div>
+    </div>
+  </div>
+  <div class="bottombar"><button class="btn start">Spustit usínání</button></div>
+</div><div class="cap">5 · Spánek s časovačem</div></div>
+
+<!-- 6 DENÍK -->
+<div><div class="phone">
+  <div class="status"><span>21:20</span><span>●●● ▮</span></div>
+  <div class="scroll">
+    <h2>Deník</h2>
+    <div class="chips" style="margin-top:12px"><span class="chip">7 dní</span><span class="chip on">30 dní</span><span class="chip">3 měsíce</span></div>
+    <div class="card" style="margin-top:14px">
+      <div class="row" style="gap:14px;font-size:12px;font-weight:700"><span style="color:var(--violet)">● Obtěžování</span><span style="color:#FF8FA6">● Hlasitost</span><span style="color:var(--green)">● Spánek</span></div>
+      <svg class="chart" viewBox="0 0 320 150" preserveAspectRatio="none">
+        <g stroke="var(--line)" stroke-width="1"><line x1="0" y1="20" x2="320" y2="20"/><line x1="0" y1="75" x2="320" y2="75"/><line x1="0" y1="130" x2="320" y2="130"/></g>
+        <polyline fill="none" stroke="#FF8FA6" stroke-width="3" stroke-linejoin="round" points="0,52 32,48 64,58 96,50 128,55 160,60 192,57 224,62 256,60 288,66 320,64"/>
+        <polyline fill="none" stroke="var(--violet)" stroke-width="3" stroke-linejoin="round" points="0,40 32,46 64,38 96,55 128,60 160,58 192,70 224,72 256,78 288,76 320,84"/>
+        <polyline fill="none" stroke="var(--green)" stroke-width="3" stroke-linejoin="round" points="0,90 32,86 64,95 96,80 128,78 160,74 192,70 224,72 256,64 288,66 320,60"/>
+      </svg>
+      <div class="lbl"><span>8. 11.</span><span>dnes</span></div>
+    </div>
+    <h3>Co vám pomáhá</h3>
+    <div class="card">
+      <div class="hb"><span class="t">Večerní šum</span><div class="b"><i style="width:72%"></i></div><b>−1,4</b></div>
+      <div class="hb"><span class="t">Rezonanční dech</span><div class="b"><i style="width:50%"></i></div><b>−0,9</b></div>
+      <div class="hb"><span class="t">Spánek 7 h+</span><div class="b"><i style="width:44%"></i></div><b>−0,8</b></div>
+      <div class="note">Rozdíl v obtěžování ve dnech s programem a bez něj. Je to souvislost, ne důkaz příčiny. Ukázková data.</div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab"><svg class="ico" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Domů</div>
+    <div class="tab"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/></svg>Zvuk</div>
+    <div class="tab"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>Dech</div>
+    <div class="tab"><svg class="ico" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>Spánek</div>
+    <div class="tab on"><svg class="ico" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Deník</div>
+  </div>
+</div><div class="cap">6 · Deník a grafy</div></div>
+
+</div>
+
+<script>
+function toggleDark(){
+  document.body.classList.toggle('darkpage');
+  document.querySelectorAll('.phone').forEach(p=>p.classList.toggle('dark'));
+}
+if (matchMedia('(prefers-color-scheme: dark)').matches) toggleDark();
+
+// Živá ukázka dechového kruhu: rezonanční dech 5,5 / 5,5, 5 minut
+const NOSE='<svg class="ico" viewBox="0 0 24 24"><path d="M12 3c-1 4-4 8-4 12a3 3 0 0 0 3 3h2a3 3 0 0 0 3-3"/><path d="M9 18a2 2 0 0 1-3-1M15 18a2 2 0 0 0 3-1"/></svg>';
+const MOUTH='<svg class="ico" viewBox="0 0 24 24"><path d="M4 12c3-3 5-3 8-1 3-2 5-2 8 1-3 4-13 4-16 0z"/></svg>';
+const PAUSE='<svg class="ico" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>';
+const phases=[{n:'Nádech',d:5.5,ico:NOSE,c:'#8F6BFF'},{n:'Výdech',d:5.5,ico:MOUTH,c:'#5B8CFF'}];
+const TOTAL=300, PREP=3, MIN=.32;
+const layers=document.getElementById('layers');
+const L=[1,.82,.64,.46];
+L.forEach((f,i)=>{const d=document.createElement('div');d.style.width=d.style.height=(f*100)+'%';d.style.opacity=.35+i*.18;layers.appendChild(d)});
+const $=id=>document.getElementById(id);
+let t=0,last=performance.now(),paused=false;
+$('ex').addEventListener('click',()=>{paused=!paused;$('hint').textContent=paused?'Pozastaveno · klepnutím pokračujte':'Klepnutím kamkoli pozastavíte'});
+const ease=x=>.5-.5*Math.cos(Math.PI*x);
+function setColor(c){[...layers.children].forEach(d=>d.style.background=c);$('glow').style.background=c}
+function frame(now){
+  const dt=(now-last)/1000;last=now;if(!paused)t+=dt;
+  let scale,label,num,ico,color;
+  if(t<PREP){scale=MIN;label='Připrav se';num=Math.ceil(PREP-t);ico='';color='#B9A2FF';
+    $('num').style.fontSize='72px';}
+  else{
+    const e=(t-PREP)%TOTAL, cyc=phases.reduce((a,p)=>a+p.d,0);let x=e%cyc,i=0;
+    while(x>=phases[i].d){x-=phases[i].d;i++}
+    const p=phases[i],f=x/p.d;
+    scale=p.n==='Nádech'?MIN+(1-MIN)*ease(f):p.n==='Výdech'?1-(1-MIN)*ease(f):1+.02*Math.sin(t*4);
+    label=p.n;num=Math.ceil(p.d-x);ico=p.ico;color=p.c;$('num').style.fontSize='64px';
+    const left=Math.max(0,TOTAL-e);$('left').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(Math.floor(left%60)).padStart(2,'0');
+    $('pbar').style.width=(e/TOTAL*100)+'%';
+  }
+  layers.style.transform='scale('+scale+')';
+  $('glow').style.transform='scale('+(.6+.5*scale)+')';
+  $('num').textContent=num;
+  if($('pname').textContent!==label){$('pname').textContent=label;$('pico').innerHTML=ico;setColor(color)}
+  requestAnimationFrame(frame);
+}
+setColor('#B9A2FF');requestAnimationFrame(frame);
+</script>
+</body>
+</html>

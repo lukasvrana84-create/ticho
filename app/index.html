@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F8EEF5">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Ticho</title>
+<meta name="apple-mobile-web-app-title" content="Ticho">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app"><main id="view"></main><nav id="tabs" aria-label="Hlavní nabídka"></nav></div>
+<div id="run" hidden></div>
+<div id="dim" hidden><p>Klepnutím obrazovku rozsvítíte. Zvuk hraje dál.</p></div>
+<div id="sheet" hidden></div>
+<div id="toast" role="status" hidden></div>
+<div id="rescue" hidden><h2>Aplikace se nespustila</h2><p>Oprava znovu stáhne soubory aplikace. Deník a nastavení zůstanou uložené.</p><button class="btn start" id="fix">Opravit a spustit</button></div>
+<script>
+// Záchrana: když se aplikace nerozběhne, smaže jen její soubory, nikdy data.
+setTimeout(function () { if (!window.__ok) document.getElementById("rescue").hidden = false; }, 8000);
+document.getElementById("fix").onclick = async function () {
+  try { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of await caches.keys()) if (k.startsWith("ticho-")) await caches.delete(k); } catch (e) { }
+  location.reload();
+};
+</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
